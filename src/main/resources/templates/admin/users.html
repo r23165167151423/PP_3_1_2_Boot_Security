@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin: Users</title>
+</head>
+<body>
+
+<h2>All Users</h2>
+
+<a th:href="@{/user}">My profile</a>
+<br><br>
+
+<a th:href="@{/admin/add}">Add User</a>
+
+<table border="1">
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Age</th>
+
+        <th>Profile</th>
+
+        <th>Actions</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    <tr th:each="u : ${users}">
+        <td th:text="${u.id}"></td>
+        <td th:text="${u.name}"></td>
+        <td th:text="${u.email}"></td>
+        <td th:text="${u.age}"></td>
+
+        <td>
+            <a th:href="@{/admin/profile(id=${u.id})}">Profile</a>
+        </td>
+
+        <td>
+            <a th:href="@{/admin/edit(id=${u.id})}">Edit</a>
+
+            <form th:action="@{/admin/delete}" method="post" style="display:inline;">
+                <input type="hidden" name="id" th:value="${u.id}"/>
+                <button type="submit">Delete</button>
+            </form>
+        </td>
+    </tr>
+    </tbody>
+</table>
+
+<form th:action="@{/logout}" method="post">
+    <button type="submit">Logout</button>
+</form>
+
+</body>
+</html>

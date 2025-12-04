@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Edit User</title>
+</head>
+<body>
+
+<h2>Edit User</h2>
+
+<form th:action="@{/admin/edit}" th:object="${editUserDTO}" method="post">
+
+  <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+
+  <input type="hidden" th:field="*{id}"/>
+
+  <label>Name:</label>
+  <input type="text" th:field="*{name}"/>
+  <div th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+  <br/>
+
+  <label>Email:</label>
+  <input type="email" th:field="*{email}"/>
+  <div th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+  <br/>
+
+  <label>Age:</label>
+  <input type="number" th:field="*{age}"/>
+  <div th:if="${#fields.hasErrors('age')}" th:errors="*{age}"></div>
+  <br/>
+
+  <label>Password (optional):</label>
+  <input type="password" th:field="*{newPassword}"/>
+  <div th:if="${#fields.hasErrors('newPassword')}" th:errors="*{newPassword}"></div>
+  <br/>
+
+  <label>Roles:</label>
+  <div th:each="role : ${allRoles}">
+    <input type="checkbox" th:value="${role.id}" th:field="*{roles}" />
+    <span th:text="${role.name}"></span>
+  </div>
+  <br/>
+
+  <button type="submit">Update</button>
+</form>
+
+<a th:href="@{/admin}">Back</a>
+
+</body>
+</html>
