@@ -17,5 +17,4 @@ public class UserController {
         model.addAttribute("user", principal);
         return "user/profile";
     }
-
 }

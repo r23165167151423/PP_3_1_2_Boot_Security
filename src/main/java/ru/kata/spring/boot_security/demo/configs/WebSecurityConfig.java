@@ -8,6 +8,7 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.thymeleaf.extras.springsecurity6.dialect.SpringSecurityDialect;
 import ru.kata.spring.boot_security.demo.service.UserDetailsServiceImpl;
 
 @Configuration
@@ -44,6 +45,7 @@ public class WebSecurityConfig {
         return http.build();
     }
 
+    @Bean public SpringSecurityDialect springSecurityDialect() { return new SpringSecurityDialect(); }
 
     @Bean
     public PasswordEncoder passwordEncoder() {

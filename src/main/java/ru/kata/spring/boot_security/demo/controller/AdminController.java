@@ -29,6 +29,7 @@ public class AdminController {
     public String listUsers(Model model) {
         model.addAttribute("users", userService.findAll());
         model.addAttribute("allRoles", userService.findAllRoles());
+        model.addAttribute("editUserDTO", new EditUserDTO());
         return "admin/users";
     }
 
@@ -55,6 +56,20 @@ public class AdminController {
 
         return "redirect:/admin";
     }
+
+    @GetMapping("/delete")
+    public String confirmDelete(@RequestParam Long id, Model model) {
+        User user = userService.findById(id);
+        model.addAttribute("user", user);
+        return "admin/deleteUser";
+    }
+
+    @PostMapping("/delete")
+    public String deleteUser(@RequestParam Long id) {
+        userService.delete(id);
+        return "redirect:/admin";
+    }
+
 
     @GetMapping("/edit")
     public String editUserForm(@RequestParam("id") long id, Model model) {
@@ -91,16 +106,16 @@ public class AdminController {
         return "redirect:/admin";
     }
 
-    @PostMapping("/delete")
-    public String deleteUser(@RequestParam("id") long id) {
-        User existingUser = userService.findById(id);
-        if (existingUser == null) {
-            throw new EntityNotFoundException("User with id " + id + " not found");
-        }
-
-        userService.delete(id);
-        return "redirect:/admin";
-    }
+//    @PostMapping("/delete")
+//    public String deleteUser(@RequestParam("id") long id) {
+//        User existingUser = userService.findById(id);
+//        if (existingUser == null) {
+//            throw new EntityNotFoundException("User with id " + id + " not found");
+//        }
+//
+//        userService.delete(id);
+//        return "redirect:/admin";
+//    }
 
     @GetMapping("/profile")
     public String viewUserProfile(@RequestParam("id") Long id, Model model) {
