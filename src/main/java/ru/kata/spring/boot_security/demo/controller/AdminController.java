@@ -12,8 +12,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import ru.kata.spring.boot_security.demo.dto.CreateUserDTO;
 import ru.kata.spring.boot_security.demo.dto.EditUserDTO;
+import ru.kata.spring.boot_security.demo.model.Role;
 import ru.kata.spring.boot_security.demo.model.User;
 import ru.kata.spring.boot_security.demo.service.UserService;
+
+import java.util.stream.Collectors;
 
 @Controller
 @RequestMapping("/admin")
@@ -40,34 +43,12 @@ public class AdminController {
         return "admin/addUser";
     }
 
-    @PostMapping("/add")
-    public String addUser(
-            @Valid @ModelAttribute("createUserDTO") CreateUserDTO createUserDTO,
-            BindingResult bindingResult,
-            Model model
-    ) {
-        if (bindingResult.hasErrors()) {
-            model.addAttribute("createUserDTO", createUserDTO);
-            model.addAttribute("allRoles", userService.findAllRoles());
-            return "admin/addUser";
-        }
-
-        userService.createFromDto(createUserDTO);
-
-        return "redirect:/admin";
-    }
 
     @GetMapping("/delete")
     public String confirmDelete(@RequestParam Long id, Model model) {
         User user = userService.findById(id);
         model.addAttribute("user", user);
         return "admin/deleteUser";
-    }
-
-    @PostMapping("/delete")
-    public String deleteUser(@RequestParam Long id) {
-        userService.delete(id);
-        return "redirect:/admin";
     }
 
 
@@ -83,39 +64,15 @@ public class AdminController {
         editUserDTO.setName(user.getName());
         editUserDTO.setEmail(user.getEmail());
         editUserDTO.setAge(user.getAge());
-        editUserDTO.setRoles(user.getRoles());
+
+        editUserDTO.setRoleIds(user.getRoles().stream()
+                .map(Role::getId)
+                .collect(Collectors.toSet()));
 
         model.addAttribute("editUserDTO", editUserDTO);
         model.addAttribute("allRoles", userService.findAllRoles());
         return "admin/editUser";
     }
-
-    @PostMapping("/edit")
-    public String editUser(
-            @Valid @ModelAttribute("editUserDTO") EditUserDTO editUserDTO,
-            BindingResult bindingResult,
-            Model model
-    ) {
-        if (bindingResult.hasErrors()) {
-            model.addAttribute("editUserDTO", editUserDTO);
-            return "admin/editUser";
-        }
-
-        userService.updateFromDto(editUserDTO);
-
-        return "redirect:/admin";
-    }
-
-//    @PostMapping("/delete")
-//    public String deleteUser(@RequestParam("id") long id) {
-//        User existingUser = userService.findById(id);
-//        if (existingUser == null) {
-//            throw new EntityNotFoundException("User with id " + id + " not found");
-//        }
-//
-//        userService.delete(id);
-//        return "redirect:/admin";
-//    }
 
     @GetMapping("/profile")
     public String viewUserProfile(@RequestParam("id") Long id, Model model) {

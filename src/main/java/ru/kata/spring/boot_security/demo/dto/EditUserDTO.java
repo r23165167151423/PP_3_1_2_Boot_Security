@@ -13,7 +13,7 @@ public class EditUserDTO {
 
     private Long id;
 
-    private Set<Role> roles;
+    private Set<Long> roleIds = new HashSet<>();
 
     @NotBlank(message = "Name is required")
     private String name;
@@ -68,13 +68,13 @@ public class EditUserDTO {
         this.newPassword = newPassword;
     }
 
-    public Set<Role> getRoles() {
-        if (roles == null) roles = new HashSet<>();
-        return roles;
+    public Set<Long> getRoleIds() {
+        if (roleIds == null) roleIds = new HashSet<>();
+        return roleIds;
     }
 
-    public void setRoles(Set<Role> roles) {
-        this.roles = roles != null ? roles : new HashSet<>();
+    public void setRoleIds(Set<Long> roleIds) {
+        this.roleIds = roleIds != null ? roleIds : new HashSet<>();
     }
 
 }

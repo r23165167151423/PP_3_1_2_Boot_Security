@@ -13,6 +13,9 @@ import ru.kata.spring.boot_security.demo.repository.RoleRepository;
 import ru.kata.spring.boot_security.demo.repository.UserRepository;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional
@@ -44,16 +47,26 @@ public class UserServiceImpl implements UserService {
         return userRepository.findByEmail(email).orElse(null);
     }
 
+    @Override
     public void createFromDto(CreateUserDTO dto) {
         User user = new User();
         user.setName(dto.getName());
         user.setEmail(dto.getEmail());
         user.setAge(dto.getAge());
         user.setPassword(passwordEncoder.encode(dto.getPassword()));
-        user.setRoles(dto.getRoles());
+
+        Set<Role> roles = dto.getRoleIds().stream()
+                .map(roleRepository::findById)
+                .filter(Optional::isPresent)
+                .map(Optional::get)
+                .collect(Collectors.toSet());
+
+        user.setRoles(roles);
+
         userRepository.save(user);
     }
 
+    @Override
     public void updateFromDto(EditUserDTO dto) {
         User user = userRepository.findById(dto.getId())
                 .orElseThrow(() -> new EntityNotFoundException("User with id " + dto.getId() + " not found"));
@@ -66,15 +79,24 @@ public class UserServiceImpl implements UserService {
             user.setPassword(passwordEncoder.encode(dto.getNewPassword()));
         }
 
-        user.setRoles(dto.getRoles());
+        Set<Role> roles = dto.getRoleIds().stream()
+                .map(roleRepository::findById)
+                .filter(Optional::isPresent)
+                .map(Optional::get)
+                .collect(Collectors.toSet());
+
+        user.setRoles(roles);
+
         userRepository.save(user);
     }
+
 
     @Override
     public void delete(Long id) {
         userRepository.deleteById(id);
     }
 
+    @Override
     public List<Role> findAllRoles() {
         return roleRepository.findAll();
     }

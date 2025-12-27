@@ -24,9 +24,13 @@ public class WebSecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
+                .csrf(csrf -> csrf
+                        .ignoringRequestMatchers("/api/admin/**")
+                )
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/", "/login", "/index").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers("/user/**").hasAnyRole("USER", "ADMIN")
                         .anyRequest().authenticated()
                 )
@@ -44,6 +48,7 @@ public class WebSecurityConfig {
 
         return http.build();
     }
+
 
     @Bean public SpringSecurityDialect springSecurityDialect() { return new SpringSecurityDialect(); }
 

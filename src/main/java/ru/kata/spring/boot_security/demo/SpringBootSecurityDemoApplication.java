@@ -9,7 +9,4 @@ public class SpringBootSecurityDemoApplication {
 	public static void main(String[] args) {
 		SpringApplication.run(SpringBootSecurityDemoApplication.class, args);
 	}
-		//Я создал инициализатор админа, если своя готовая дб/тесты, то можно удалить, если нет:
-		//admin@admin.com
-		//admin
 }

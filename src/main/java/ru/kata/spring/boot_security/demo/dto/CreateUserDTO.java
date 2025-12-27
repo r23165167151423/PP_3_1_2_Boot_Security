@@ -23,7 +23,7 @@ public class CreateUserDTO {
     @NotBlank(message = "Password is required")
     private String password;
 
-    private Set<Role> roles = new HashSet<>();
+    private Set<Long> roleIds = new HashSet<>();
 
     public String getName() {
         return name;
@@ -57,12 +57,12 @@ public class CreateUserDTO {
         this.password = password;
     }
 
-    public void setRoles(Set<Role> roles) { this.roles = roles != null ? roles : new HashSet<>(); }
-
-    public Set<Role> getRoles() {
-        if (roles == null) roles = new HashSet<>();
-        return roles;
+    public Set<Long> getRoleIds() {
+        return roleIds;
     }
 
+    public void setRoleIds(Set<Long> roleIds) {
+        this.roleIds = roleIds;
+    }
 }
 

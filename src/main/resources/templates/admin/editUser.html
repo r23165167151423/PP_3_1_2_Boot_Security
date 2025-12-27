@@ -1,74 +1,117 @@
+<!-- META CSRF в head -->
+<meta name="_csrf" th:content="${_csrf.token}"/>
+
+<!-- EDIT MODAL -->
 <div class="modal fade" id="editUserModal" tabindex="-1">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
 
-      <form th:action="@{/admin/edit}"
-            th:object="${editUserDTO}"
-            method="post">
+      <form id="edit-form">
 
-        <!-- header -->
         <div class="modal-header">
           <h5 class="modal-title">Edit user</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
 
-        <!-- body -->
         <div class="modal-body">
 
-          <input type="hidden"
-                 th:name="${_csrf.parameterName}"
-                 th:value="${_csrf.token}"/>
-
-          <input type="hidden" th:field="*{id}" id="edit-id"/>
+          <input type="hidden" id="edit-id">
 
           <div class="mb-2">
             <label class="form-label fw-semibold">Name</label>
-            <input class="form-control" th:field="*{name}" id="edit-name"/>
+            <input class="form-control" id="edit-name">
           </div>
 
           <div class="mb-2">
             <label class="form-label fw-semibold">Email</label>
-            <input class="form-control" th:field="*{email}" id="edit-email"/>
+            <input class="form-control" id="edit-email">
           </div>
 
           <div class="mb-2">
             <label class="form-label fw-semibold">Age</label>
-            <input class="form-control" th:field="*{age}" id="edit-age"/>
+            <input class="form-control" type="number" id="edit-age">
           </div>
 
           <div class="mb-2">
             <label class="form-label fw-semibold">Password</label>
-            <input class="form-control"
-                   type="password"
-                   th:field="*{newPassword}"
-                   placeholder="leave blank if unchanged"/>
+            <input class="form-control" type="password" id="edit-password" placeholder="Leave blank if unchanged">
           </div>
 
           <div class="mb-2">
-            <label class="form-label fw-semibold">Role</label>
-            <select class="form-select" multiple th:field="*{roles}">
+            <label class="form-label fw-semibold">Roles</label>
+            <select class="form-select" multiple id="edit-roles">
               <option th:each="role : ${allRoles}"
                       th:value="${role.id}"
-                      th:text="${role.name}">
-              </option>
+                      th:text="${role.name}"></option>
             </select>
           </div>
 
         </div>
 
-        <!-- footer -->
         <div class="modal-footer">
-          <button type="button"
-                  class="btn btn-secondary"
-                  data-bs-dismiss="modal">
-            Close
-          </button>
-          <button type="submit" class="btn btn-primary">
-            Edit
-          </button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <button type="submit" class="btn btn-primary">Edit</button>
         </div>
 
       </form>
     </div>
   </div>
 </div>
+
+<script>
+  const csrfToken = document.querySelector('meta[name="_csrf"]').getAttribute('content');
+
+  // Заполнение модалки при открытии
+  document.getElementById('editUserModal').addEventListener('show.bs.modal', e => {
+    const button = e.relatedTarget;
+    if (!button) return; // защита, чтобы relatedTarget не был undefined
+
+    document.getElementById('edit-id').value = button.dataset.id;
+    document.getElementById('edit-name').value = button.dataset.name;
+    document.getElementById('edit-email').value = button.dataset.email;
+    document.getElementById('edit-age').value = button.dataset.age;
+    document.getElementById('edit-password').value = '';
+
+    const rolesSelect = document.getElementById('edit-roles');
+    Array.from(rolesSelect.options).forEach(opt => opt.selected = false);
+
+    if (button.dataset.roles) {
+      button.dataset.roles.split(',').forEach(rid => {
+        const option = rolesSelect.querySelector(`option[value="${rid}"]`);
+        if (option) option.selected = true;
+      });
+    }
+  });
+
+  // Отправка PUT-запроса при сабмите формы
+  document.getElementById('edit-form').addEventListener('submit', e => {
+    e.preventDefault();
+
+    const id = document.getElementById('edit-id').value;
+    const data = {
+      name: document.getElementById('edit-name').value,
+      email: document.getElementById('edit-email').value,
+      age: Number(document.getElementById('edit-age').value),
+      newPassword: document.getElementById('edit-password').value,
+      roleIds: Array.from(document.getElementById('edit-roles').selectedOptions)
+              .map(o => Number(o.value))
+    };
+
+    fetch(`/api/admin/users/${id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRF-TOKEN': csrfToken
+      },
+      credentials: 'same-origin',
+      body: JSON.stringify(data)
+    }).then(r => {
+      if (r.ok) {
+        if (typeof loadUsers === 'function') loadUsers(); // обновляем таблицу
+        bootstrap.Modal.getInstance(document.getElementById('editUserModal')).hide();
+      } else {
+        alert('Ошибка при редактировании пользователя');
+      }
+    }).catch(err => console.error(err));
+  });
+</script>
